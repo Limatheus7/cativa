@@ -34,7 +34,7 @@ export function corDeFundo(estilo: Estilo, principal: string) {
 }
 
 /** Listras por cima do fundo. "faixas" usa as cores do time em bandas, com véu para manter a leitura. */
-function listrasCss(estilo: Estilo, claro: boolean, faixas: string[]) {
+function listrasCss(estilo: Estilo, claro: boolean, faixas: string[], padrao: string | undefined) {
   const traco = claro ? "rgba(0,0,0,0.07)" : "rgba(255,255,255,0.07)";
   const risco = (ang: number) => `repeating-linear-gradient(${ang}deg, ${traco} 0 70px, transparent 70px 140px)`;
   switch (estilo.listras) {
@@ -45,11 +45,14 @@ function listrasCss(estilo: Estilo, claro: boolean, faixas: string[]) {
     case "diagonais":
       return risco(45);
     case "faixas": {
-      const n = faixas.length || 1;
-      const larg = 1080 / (n * 2);
-      const paradas = faixas.map((c, i) => `${c} ${i * larg}px ${(i + 1) * larg}px`).join(", ");
-      // As faixas do time se repetem em bandas verticais; o véu escuro mantém o texto legível.
-      return `linear-gradient(rgba(0,0,0,0.42), rgba(0,0,0,0.42)), repeating-linear-gradient(90deg, ${paradas})`;
+      // As faixas seguem o desenho da camisa do time: horizontais (Flamengo), verticais ou na diagonal.
+      // O véu escuro por cima mantém o texto legível.
+      const horizontal = padrao === "horizontal" || padrao === "faixa-horizontal";
+      const diagonal = padrao === "faixa-diagonal";
+      const ang = horizontal ? 180 : diagonal ? 135 : 90;
+      const espessura = horizontal ? 150 : diagonal ? 130 : 1080 / (faixas.length * 2);
+      const paradas = faixas.map((c, i) => `${c} ${i * espessura}px ${(i + 1) * espessura}px`).join(", ");
+      return `linear-gradient(rgba(0,0,0,0.42), rgba(0,0,0,0.42)), repeating-linear-gradient(${ang}deg, ${paradas})`;
     }
     default:
       return "none";
@@ -135,7 +138,7 @@ export default function ModeloLivre({ presenca: p, formato, opcoes }: ModeloProp
       className={l.raiz}
       style={{ width: w, height: h, background: fundo, color: texto, ["--destaque" as string]: destaque, ["--texto" as string]: texto }}
     >
-      <div className={l.listras} style={{ backgroundImage: listrasCss(estilo, claro, faixas) }} />
+      <div className={l.listras} style={{ backgroundImage: listrasCss(estilo, claro, faixas, p.time.padrao) }} />
 
       <div className={l.conteudo} style={{ padding: feed ? "64px 72px 56px" : "96px 80px 72px" }}>
         <img className={l.logo} src={`/marca/logotipo-cativa-${claro ? "verde" : "papel"}.svg`} alt="Cativa" />
