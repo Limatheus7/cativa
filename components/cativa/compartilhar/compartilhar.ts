@@ -1,6 +1,5 @@
 "use client";
 
-import { numeroPresenca } from "@/lib/dados/formato";
 import { pngDoModelo } from "./useImagem";
 import { numeroDe, type DadosCompartilhar, type Formato } from "./tipos";
 
@@ -25,7 +24,7 @@ function baixar(blob: Blob, nome: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-const nomeDoArquivo = (d: DadosCompartilhar) => `cativa-presenca-${numeroPresenca(numeroDe(d)).replace(/D/g, "")}.png`;
+const nomeDoArquivo = (d: DadosCompartilhar) => `cativa-presenca-${String(numeroDe(d)).padStart(4, "0")}.png`;
 
 /** Abre a folha de compartilhar do sistema. Devolve null se o aparelho não compartilha arquivos. */
 async function folha(arquivo: File): Promise<ResultadoCompartilhar | null> {

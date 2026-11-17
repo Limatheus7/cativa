@@ -84,15 +84,25 @@ function Fotos({ fotos, forma, feed }: { fotos: string[]; forma: Estilo["forma"]
       </div>
     );
   }
-  return (
-    <div className={`${l.fotos} ${l[`n${f.length}`]} ${l[forma]}`}>
-      {f.map((src, i) => (
-        <div key={i} className={l.celula} data-foto={i} style={forma === "polaroide" ? { transform: `rotate(${[-2.5, 2, -1.5, 2.5][i]}deg)` } : undefined}>
-          <img src={src} alt="" />
-        </div>
-      ))}
+  const celula = (src: string, i: number) => (
+    <div key={i} className={l.celula} data-foto={i} style={forma === "polaroide" ? { transform: `rotate(${[-2.5, 2, -1.5, 2.5][i]}deg)` } : undefined}>
+      <img src={src} alt="" />
     </div>
   );
+  // 3 fotos: uma alta à esquerda e duas empilhadas à direita, em colunas de flexbox. A grade com uma
+  // célula que ocupa 2 linhas não é desenhada pelo WebKit (iPhone) na captura da imagem.
+  if (f.length === 3) {
+    return (
+      <div className={`${l.tres} ${l[forma]}`}>
+        {celula(f[0], 0)}
+        <div className={l.colunaDireita}>
+          {celula(f[1], 1)}
+          {celula(f[2], 2)}
+        </div>
+      </div>
+    );
+  }
+  return <div className={`${l.fotos} ${l[`n${f.length}`]} ${l[forma]}`}>{f.map((src, i) => celula(src, i))}</div>;
 }
 
 /**

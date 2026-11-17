@@ -39,6 +39,9 @@ function agendar<T>(prioridade: number, trabalho: () => Promise<T>): Promise<T> 
 
 // As fontes incorporadas são calculadas uma vez por modelo (era a cada captura, o que pesava muito).
 const fontes = new Map<string, Promise<string>>();
+// Foto original de cada <img>. Fica fora do HTML (um atributo data-* seria copiado para dentro da
+// imagem capturada e dobraria o peso dela, o que o iPhone não aguenta).
+const originais = new WeakMap<HTMLImageElement, string>();
 // Fotos já reduzidas: original + tamanho + fator → data URL. Evita decodificar e recodificar a cada captura.
 const reduzidas = new Map<string, string>();
 
@@ -74,9 +77,9 @@ export function ehWebKit() {
 async function reduzirFotos(raiz: HTMLElement, fator: number) {
   const imgs = [...raiz.querySelectorAll<HTMLImageElement>("img")];
   for (const img of imgs) {
-    const original = img.dataset.orig ?? img.src;
+    const original = originais.get(img) ?? img.src;
     if (!original.startsWith("data:image/") || original.startsWith("data:image/svg")) continue;
-    img.dataset.orig = original;
+    originais.set(img, original);
     const rw = img.offsetWidth || img.getBoundingClientRect().width;
     const rh = img.offsetHeight || img.getBoundingClientRect().height;
     if (!rw || !rh) continue;
@@ -143,6 +146,15 @@ function uniforme(pts: Rgba[], tol: number) {
   return pts.filter((p) => perto(p, ref, tol)).length / pts.length >= 0.8;
 }
 
+/**
+ * A área é "plana": só 1 ou 2 cores diferentes (fundo liso, ou fundo com listras). Foto de verdade
+ * tem muitas cores. Não dá para usar só "uma cor": fundos com listras alternam duas.
+ */
+function plana(pts: Rgba[]) {
+  const baldes = new Set(pts.map((p) => `${p[0] >> 4}.${p[1] >> 4}.${p[2] >> 4}.${p[3] >> 6}`));
+  return baldes.size <= 2;
+}
+
 /** A imagem inteira saiu vazia? */
 function emBranco(canvas: HTMLCanvasElement) {
   const pts: Rgba[] = [];
@@ -162,14 +174,14 @@ function fotosAusentes(canvas: HTMLCanvasElement, alvo: HTMLElement) {
     const r = el.getBoundingClientRect();
     if (r.width < 24 || r.height < 24) continue;
     const pts: Rgba[] = [];
-    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
-      const x = (r.left - ar.left + r.width * (0.2 + 0.15 * i)) * k;
-      const y = (r.top - ar.top + r.height * (0.2 + 0.15 * j)) * k;
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
+      const x = (r.left - ar.left + r.width * (0.15 + 0.14 * i)) * k;
+      const y = (r.top - ar.top + r.height * (0.15 + 0.14 * j)) * k;
       const p = amostrar(canvas, x, y);
       if (!p) return false;
       pts.push(p);
     }
-    if (uniforme(pts, 10)) return true;
+    if (plana(pts)) return true;
   }
   return false;
 }
@@ -196,33 +208,34 @@ export function gerarPng(elemento: React.ReactElement, formato: Formato, escala 
       }
       const opcoes = { width: w, height: h, cacheBust: false, fontEmbedCSS: await css };
 
-      // No WebKit, uma captura pequena e descartada antes da definitiva: a primeira captura pode
-      // sair sem as imagens incorporadas. Nos demais, a conferência do resultado já cobre.
-      // Miniaturas e prévias (escala menor) pulam o aquecimento: a conferência abaixo já refaz se precisar.
-      for (let i = 0; i < (ehWebKit() && escala >= 0.5 ? 1 : 0); i++) {
-        const c = await toCanvas(alvo, { ...opcoes, pixelRatio: 0.1 }).catch(() => null);
-        if (c) {
-          c.width = 0;
-          c.height = 0;
-        }
-        await quadro();
-      }
-
-      // Tentativas: fotos até 1,5× o tamanho em que aparecem; se não aparecerem (iPhone), cada vez menores.
-      // As fotos só precisam da resolução com que aparecem no tamanho gerado: miniaturas, bem menos.
+      // Tentativas. As fotos só precisam da resolução com que aparecem no tamanho gerado (miniaturas,
+      // bem menos). O WebKit (iPhone) só desenha uma imagem na captura depois de uma captura anterior
+      // com ela NO MESMO TAMANHO: enquanto "frio", cada captura sai diferente. Por isso, no WebKit, a
+      // captura é repetida (sem trocar as fotos) até duas seguidas saírem iguais. Nos demais, a
+      // conferência de "área lisa" basta. Se nada estabiliza, tenta com fotos menores.
+      const webkit = ehWebKit();
       const base = Math.min(1.5, Math.max(0.3, escala * 2));
-      const fatores = [base, base * 0.7, base * 0.45, base * 0.3];
+      const fatores = [base, base, base, base * 0.7, base * 0.7, base * 0.7, base * 0.45, base * 0.45, base * 0.45];
       let ultimo: Blob | null = null;
+      let anterior = -1; // tamanho da captura anterior, com este mesmo tamanho de fotos
       for (let t = 0; t < fatores.length; t++) {
-        await reduzirFotos(alvo, fatores[t]);
+        if (t === 0 || fatores[t] !== fatores[t - 1]) {
+          await reduzirFotos(alvo, fatores[t]);
+          anterior = -1;
+        }
         const canvas = await toCanvas(alvo, { ...opcoes, pixelRatio: escala });
         const ruim = emBranco(canvas) || fotosAusentes(canvas, alvo);
         const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/png"));
         canvas.width = 0; // libera a memória do canvas (o iOS é rígido com isso)
         canvas.height = 0;
         if (blob) ultimo = blob;
-        if (!ruim && blob) return blob;
-        await new Promise((r) => setTimeout(r, 250));
+        if (blob && !ruim) {
+          if (!webkit) return blob;
+          const igual = anterior > 0 && Math.abs(blob.size - anterior) / anterior < 0.01;
+          if (igual) return blob;
+          anterior = blob.size;
+        }
+        await quadro();
       }
       if (!ultimo) throw new Error("sem imagem");
       return ultimo;
