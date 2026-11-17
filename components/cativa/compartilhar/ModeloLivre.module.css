@@ -137,31 +137,6 @@
   height: calc(100% - 72px);
 }
 
-/* Círculos: tamanho fixo por quantidade de fotos. */
-.circulos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-}
-.circulos4 { max-width: 880px; }
-.circulos span {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  border-radius: 50%;
-  box-shadow: 0 0 0 6px var(--destaque);
-}
-.circulos img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 .semFoto {
   font-family: var(--font-fraunces), Georgia, serif;
   font-style: italic;

@@ -219,6 +219,7 @@ export default function EscolhaModelo({ dados: base, modeloInicial, passoInicial
       const o = localStorage.getItem(CHAVE_OPCOES);
       if (o) {
         const salvo = JSON.parse(o);
+        if (salvo.estilo?.forma === "circulo") salvo.estilo.forma = "arredondada"; // a opção foi removida
         delete salvo.marca; // a assinatura agora é fixa
         delete salvo.assinatura;
         setOpcoes({ ...OPCOES_PADRAO, ...salvo, estilo: { ...ESTILO_PADRAO, ...salvo.estilo } });
@@ -392,7 +393,6 @@ export default function EscolhaModelo({ dados: base, modeloInicial, passoInicial
     const FORMAS_OPC: { v: Estilo["forma"]; rot: string }[] = [
       { v: "arredondada", rot: "Arredondada" },
       { v: "polaroide", rot: "Polaroide" },
-      { v: "circulo", rot: "Círculo" },
       { v: "reta", rot: "Reta" },
       { v: "horizontal", rot: "Horizontal" },
       { v: "quadrado", rot: "Quadrado" },

@@ -62,23 +62,13 @@ function listrasCss(estilo: Estilo, claro: boolean, faixas: string[], padrao: st
 function Fotos({ fotos, forma, feed }: { fotos: string[]; forma: Estilo["forma"]; feed: boolean }) {
   const f = fotos.slice(0, 4);
   if (!f.length) return null;
-  if (forma === "circulo") {
-    const d = f.length === 1 ? 620 : f.length === 2 ? 440 : f.length === 3 ? 330 : 400;
-    return (
-      <div className={`${l.circulos} ${f.length === 4 ? l.circulos4 : ""}`}>
-        {f.map((src, i) => (
-          <span key={i} data-foto={i} style={{ width: d, height: d }}>
-            <img src={src} alt="" />
-          </span>
-        ))}
-      </div>
-    );
-  }
   if (forma === "quadrado") {
-    // Lado do quadrado por quantidade de fotos (story / feed).
-    const lado = (feed ? { 1: 420, 2: 400, 3: 290, 4: 210 } : { 1: 640, 2: 440, 3: 400, 4: 400 })[f.length as 1 | 2 | 3 | 4];
+    // Lado do quadrado por quantidade de fotos (story / feed). Usa a largura toda da arte (920 no story):
+    // 1 foto grande; 2 lado a lado; 3 em duas fileiras (2 + 1); 4 em 2 × 2. No feed, que é mais baixo,
+    // 3 e 4 fotos ficam menores para caber.
+    const lado = (feed ? { 1: 640, 2: 448, 3: 296, 4: 330 } : { 1: 900, 2: 448, 3: 448, 4: 448 })[f.length as 1 | 2 | 3 | 4];
     return (
-      <div className={l.quadrados} style={{ maxWidth: feed ? 936 : f.length >= 3 ? 880 : 936 }}>
+      <div className={l.quadrados} style={{ maxWidth: "100%" }}>
         {f.map((src, i) => (
           <span key={i} data-foto={i} style={{ width: lado, height: lado }}>
             <img src={src} alt="" />
