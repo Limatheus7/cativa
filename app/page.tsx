@@ -1,10 +1,12 @@
 import Link from "next/link";
+import RedirecionarSeTemConta from "@/components/RedirecionarSeTemConta";
 import BotaoGoogle from "@/components/BotaoGoogle";
 import styles from "./boas-vindas.module.css";
 
 export default function BoasVindas() {
   return (
     <main className={styles.tela}>
+      <RedirecionarSeTemConta />
       <div className={styles.formas} aria-hidden="true">
         <span className={styles.forma1} />
         <span className={styles.forma2} />

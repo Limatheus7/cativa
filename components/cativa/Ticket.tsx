@@ -16,7 +16,7 @@ import s from "./Ticket.module.css";
  * Camadas: corpo/canhoto (SVG) → taça (PNG recortado pelo corpo) → escudos → textos.
  */
 /** Partes ainda não escolhidas no registro: o ingresso as mostra em aberto ("?" e "próxima etapa"). */
-export type PreviaDoIngresso = { semAdversario?: boolean; semEstadio?: boolean };
+export type PreviaDoIngresso = { semAdversario?: boolean; semEstadio?: boolean; semPlacar?: boolean };
 
 export default function Ticket({ presenca: p, href, previa }: { presenca: Presenca; href?: string; previa?: PreviaDoIngresso }) {
   const final = ehFinal(p.partida.fase);
@@ -112,14 +112,14 @@ export default function Ticket({ presenca: p, href, previa }: { presenca: Presen
         {pendenteFora ? "Adversário" : fora.nome}
       </div>
       <div className={`${s.abs} ${s.placar}`} style={{ color: t.text }}>
-        <span className={s.gol}>{golsCasa}</span>
+        <span className={s.gol}>{previa?.semPlacar ? "–" : golsCasa}</span>
         <span className={s.vezes} style={{ color: t.accent }}>
           ×
         </span>
-        <span className={s.gol}>{golsFora}</span>
+        <span className={s.gol}>{previa?.semPlacar ? "–" : golsFora}</span>
       </div>
       <div className={`${s.abs} ${s.resultado}`} style={{ color: t.accent }}>
-        {NOME_RESULTADO[p.resultado].toUpperCase()}
+        {previa?.semPlacar ? "" : NOME_RESULTADO[p.resultado].toUpperCase()}
       </div>
 
       <div className={`${s.abs} ${s.rotulo}`} style={{ left: 30, color: t.accent }}>

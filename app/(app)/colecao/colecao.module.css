@@ -152,6 +152,9 @@
 
 .filtro {
   flex: none;
+  /* O rótulo oculto (position: absolute) precisa ficar preso ao filtro; solto, ele escapa da faixa
+     rolável e alarga a página inteira no celular, empurrando a barra de navegação para fora da tela. */
+  position: relative;
 }
 
 .filtro select {

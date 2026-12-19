@@ -257,37 +257,46 @@
   color: color-mix(in srgb, var(--texto) 70%, transparent);
 }
 
-.reguaBarra {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--borda);
-  overflow: hidden;
+.cadeiras {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
+  gap: 4px;
 }
 
-.reguaBarra span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--ouro-profundo), var(--ouro));
-  transition: width 400ms ease;
+.cadeiras li {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+  color: color-mix(in srgb, var(--texto) 55%, transparent);
 }
 
-.reguaNiveis {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.5625rem;
+.cadeiras span {
+  font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--texto) 40%, transparent);
 }
 
-.reguaNiveis .nivelPassado {
-  color: color-mix(in srgb, var(--texto) 65%, transparent);
+.cadeiras em {
+  font-style: normal;
+  font-size: 0.6875rem;
 }
 
-.reguaNiveis .nivelAtual {
+.cadeiras .cadeiraPassada {
+  color: var(--ouro-profundo);
+}
+
+.cadeiras .cadeiraAtual {
   color: var(--acento);
+}
+
+.cadeiras .cadeiraAtual span {
+  font-size: 0.75rem;
 }
 
 /* ---------- Foto de perfil no cabeçalho ---------- */

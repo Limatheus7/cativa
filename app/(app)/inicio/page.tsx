@@ -103,16 +103,19 @@ export default function Inicio() {
                       )}
                     </span>
                   </div>
-                  <div className={v.reguaBarra} aria-hidden="true">
-                    <span style={{ width: `${Math.max(est.progresso, est.total ? 0.04 : 0) * 100}%` }} />
-                  </div>
-                  <div className={v.reguaNiveis}>
-                    {NIVEIS.map((n) => (
-                      <span key={n.nome} className={est.nivel?.nome === n.nome ? v.nivelAtual : est.total >= n.jogos ? v.nivelPassado : undefined}>
-                        {n.nome.replace("Cadeira ", "")}
-                      </span>
-                    ))}
-                  </div>
+                  <ol className={v.cadeiras} aria-label="Níveis de torcedor">
+                    {NIVEIS.map((n) => {
+                      const atual = est.nivel?.nome === n.nome;
+                      const alcancado = est.total >= n.jogos;
+                      return (
+                        <li key={n.nome} className={atual ? v.cadeiraAtual : alcancado ? v.cadeiraPassada : undefined} aria-current={atual ? "step" : undefined}>
+                          <IconeCadeira tamanho={atual ? 28 : 22} />
+                          <span>{n.nome.replace("Cadeira ", "")}</span>
+                          <em>{n.jogos === 1 ? "1 jogo" : `${n.jogos} jogos`}</em>
+                        </li>
+                      );
+                    })}
+                  </ol>
                 </div>
               </section>
 

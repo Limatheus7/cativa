@@ -123,7 +123,7 @@ function Rolo({ valor }: { valor: number }) {
   );
 }
 
-function Contador({ time, valor, onChange }: { time: IdentidadeDoTime | null; valor: number; onChange: (v: number) => void }) {
+function Contador({ time, valor, vazio, onChange }: { time: IdentidadeDoTime | null; valor: number; vazio?: boolean; onChange: (v: number) => void }) {
   const sigla = time?.sigla ?? "ADV";
   return (
     <div className={p.lado}>
@@ -132,7 +132,13 @@ function Contador({ time, valor, onChange }: { time: IdentidadeDoTime | null; va
         <button type="button" onClick={() => onChange(Math.max(0, valor - 1))} aria-label={`Menos um gol para ${sigla}`}>
           −
         </button>
-        <Rolo valor={valor} />
+        {vazio ? (
+          <div className={p.rolo}>
+            <span aria-label="sem placar">–</span>
+          </div>
+        ) : (
+          <Rolo valor={valor} />
+        )}
         <button type="button" onClick={() => onChange(Math.min(30, valor + 1))} aria-label={`Mais um gol para ${sigla}`}>
           +
         </button>
@@ -175,6 +181,8 @@ export default function CheckIn({ dados }: { dados: DadosDoTorcedor }) {
   const [faseAberta, setFaseAberta] = useState(false);
   const [gols, setGols] = useState<[number, number]>([0, 0]);
   const [penaltis, setPenaltis] = useState<"G" | "P" | null>(null);
+  const [placarDefinido, setPlacarDefinido] = useState(false);
+  const [dupIgnorado, setDupIgnorado] = useState(false);
 
   // O lugar
   const [estadio, setEstadio] = useState<EstadioDaPresenca | null>(null);
@@ -241,6 +249,7 @@ export default function CheckIn({ dados }: { dados: DadosDoTorcedor }) {
   function mudarGols(novo: [number, number]) {
     if (novo[0] !== gols[0] || novo[1] !== gols[1]) vibrar();
     setGols(novo);
+    setPlacarDefinido(true);
     if (novo[0] !== novo[1]) setPenaltis(null);
   }
 
@@ -262,6 +271,7 @@ export default function CheckIn({ dados }: { dados: DadosDoTorcedor }) {
     setFase(pr.partida.fase ?? "");
     setGols(meuLadoEhOTime ? [pr.partida.golsTime, pr.partida.golsAdversario] : [pr.partida.golsAdversario, pr.partida.golsTime]);
     setPenaltis(null);
+    setPlacarDefinido(true);
     setEstadio(pr.estadio);
     setSugerido(false);
   }
@@ -284,7 +294,7 @@ export default function CheckIn({ dados }: { dados: DadosDoTorcedor }) {
 
   const dataOk = !!data && data <= hojeIso();
   const etapaValida =
-    nome === "O jogo" ? !!adversario && dataOk
+    nome === "O jogo" ? !!adversario && dataOk && placarDefinido
     : nome === "O lugar" ? !!estadio
     : nome === "O estádio" ? !!estadio && dataOk
     : !lendoFotos;
@@ -335,6 +345,8 @@ export default function CheckIn({ dados }: { dados: DadosDoTorcedor }) {
   }
 
   function zerar() {
+    setPlacarDefinido(false);
+    setDupIgnorado(false);
     setConcluido(null);
     setConfirmandoSaida(false);
     setEtapa(0);
@@ -386,8 +398,14 @@ export default function CheckIn({ dados }: { dados: DadosDoTorcedor }) {
   const usarTermo = () => escolherAdversario({ nome: termoBusca, sigla: sugerirIniciais(termoBusca).slice(0, 3) || "?", corPrincipal: "#1E2A22", corSegunda: "#F4EBD9" });
   const topClubes = clubes.slice(0, 5).map((c) => identidadeDeClube(c.sigla)!);
   const escudos = adversario && !topClubes.some((c) => c.sigla === adversario.sigla) ? [adversario, ...topClubes.slice(0, 4)] : topClubes;
-  const numero = dados.presencas.length + 1;
-  const numeroVisita = dados.presencas.length + dados.visitas.length + 1;
+  // Igual ao que será gravado: o maior número já usado (jogos e visitas) + 1.
+  const proximo = Math.max(0, ...dados.presencas.map((x) => x.numero), ...dados.visitas.map((x) => x.numero)) + 1;
+  const numero = proximo;
+  const numeroVisita = proximo;
+  const duplicado =
+    adversario && !dupIgnorado
+      ? dados.presencas.find((x) => x.partida.data === data && x.partida.adversario.nome === adversario.nome)
+      : undefined;
 
   // Ingresso de sempre (com a arte da competição), montado junto: o que falta aparece em aberto.
   const vazio = { nome: "", cidade: "", uf: "" };
@@ -612,10 +630,16 @@ export default function CheckIn({ dados }: { dados: DadosDoTorcedor }) {
               <section className={p.etapa} style={{ gap: 8 }}>
                 <h3 className={p.rotulo}>Placar</h3>
                 <div className={p.placarCartao}>
-                  <Contador time={meuTime} valor={gols[0]} onChange={(n) => mudarGols([n, gols[1]])} />
+                  <Contador time={meuTime} valor={gols[0]} vazio={!placarDefinido} onChange={(n) => mudarGols([n, gols[1]])} />
                   <span className={p.vezes} aria-hidden="true">×</span>
-                  <Contador time={adversario} valor={gols[1]} onChange={(n) => mudarGols([gols[0], n])} />
+                  <Contador time={adversario} valor={gols[1]} vazio={!placarDefinido} onChange={(n) => mudarGols([gols[0], n])} />
                 </div>
+                {!placarDefinido && (
+                  <button type="button" className={p.pular} onClick={() => mudarGols([0, 0])}>
+                    Terminou 0 × 0
+                  </button>
+                )}
+                {placarDefinido && (
                 <div className={`${p.faixa} ${resultado === "E" ? p.faixaE : resultado === "D" ? p.faixaD : ""}`} role="status">
                   <span className={p.faixaSelo} aria-hidden="true">
                     <span key={resultado}>{resultado}</span>
@@ -623,7 +647,8 @@ export default function CheckIn({ dados }: { dados: DadosDoTorcedor }) {
                   {resultado === "V" ? `Vitória do ${meuTime.nome}` : resultado === "D" ? `Derrota do ${meuTime.nome}` : "Empate"}
                   <em>{pen ? "nos pênaltis" : "pelo placar"}</em>
                 </div>
-                <div className={p.painel} data-aberto={empate ? "" : undefined} aria-hidden={!empate} inert={!empate}>
+                )}
+                <div className={p.painel} data-aberto={placarDefinido && empate ? "" : undefined} aria-hidden={!(placarDefinido && empate)} inert={!(placarDefinido && empate)}>
                   <div>
                     <div className={p.penaltis} style={{ marginTop: 2 }}>
                       <p className={p.suave} style={{ marginBottom: 8 }}>Teve pênaltis?</p>
@@ -650,6 +675,22 @@ export default function CheckIn({ dados }: { dados: DadosDoTorcedor }) {
               </section>
 
               {quando("")}
+
+              {duplicado && (
+                <div className={p.aviso} role="status">
+                  <p>
+                    Você já registrou este jogo (Nº {duplicado.numero}) neste dia.
+                  </p>
+                  <div>
+                    <Link href={`/colecao/partida/${duplicado.id}`} onClick={fechar}>
+                      Ver registro
+                    </Link>
+                    <button type="button" onClick={() => setDupIgnorado(true)}>
+                      É outro jogo
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <section className={p.etapa} style={{ gap: 8 }}>
                 <h3 className={p.rotulo}>Competição</h3>
@@ -838,7 +879,7 @@ export default function CheckIn({ dados }: { dados: DadosDoTorcedor }) {
       )}
       {!ultima ? (
         <button type="button" className={p.cta} disabled={!etapaValida} onClick={() => irPara(etapa + 1)}>
-          {nome === "O jogo" && !adversario ? "Escolha o adversário" : nome === "O lugar" && !estadio ? "Escolha o estádio" : nome === "O estádio" && !estadio ? "Escolha o estádio" : "Continuar"}
+          {nome === "O jogo" && !adversario ? "Escolha o adversário" : nome === "O jogo" && !placarDefinido ? "Informe o placar" : nome === "O lugar" && !estadio ? "Escolha o estádio" : nome === "O estádio" && !estadio ? "Escolha o estádio" : "Continuar"}
         </button>
       ) : (
         <button type="button" className={`${p.cta} ${p.ctaOuro}`} disabled={!etapaValida} onClick={confirmar}>
@@ -852,7 +893,7 @@ export default function CheckIn({ dados }: { dados: DadosDoTorcedor }) {
     <>
       <div className={p.ingressoTopo}>
         {tipo === "jogo" ? (
-          <Ingresso presenca={previaIngresso} previa={{ semAdversario: !adversario, semEstadio: !estadio }} />
+          <Ingresso presenca={previaIngresso} previa={{ semAdversario: !adversario, semEstadio: !estadio, semPlacar: !placarDefinido }} />
         ) : (
           <TicketVisita visita={previaVisita} previa={{ semEstadio: !estadio }} />
         )}
@@ -939,12 +980,54 @@ function dataDoCarimbo(iso: string) {
   return `${d}·${m}·${a.slice(2)}`;
 }
 
+const FOCAVEIS = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Diálogo de tela cheia: leva o foco para dentro, prende o Tab e fecha com Esc. */
+function useFocoDoDialogo(onFechar: () => void) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const anterior = document.activeElement as HTMLElement | null;
+    ref.current?.focus();
+    // A gaveta devolve o foco ao botão de origem ao fechar; o diálogo o retoma.
+    function aoFocar(e: FocusEvent) {
+      if (ref.current && e.target instanceof Node && !ref.current.contains(e.target)) ref.current.focus();
+    }
+    document.addEventListener("focusin", aoFocar);
+    return () => {
+      document.removeEventListener("focusin", aoFocar);
+      anterior?.focus?.();
+    };
+  }, []);
+  function aoTeclar(e: React.KeyboardEvent) {
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      onFechar();
+      return;
+    }
+    if (e.key !== "Tab" || !ref.current) return;
+    const itens = [...ref.current.querySelectorAll<HTMLElement>(FOCAVEIS)].filter((i) => i.offsetParent !== null);
+    if (!itens.length) return;
+    const primeiro = itens[0];
+    const ultimo = itens[itens.length - 1];
+    const ativo = document.activeElement;
+    if (e.shiftKey && (ativo === primeiro || ativo === ref.current)) {
+      e.preventDefault();
+      ultimo.focus();
+    } else if (!e.shiftKey && ativo === ultimo) {
+      e.preventDefault();
+      primeiro.focus();
+    }
+  }
+  return { ref, tabIndex: -1, onKeyDown: aoTeclar };
+}
+
 function Celebracao({ concluido, dados, onFechar, onOutro, onPublicar }: { concluido: Concluido; dados: DadosDoTorcedor; onFechar: () => void; onOutro: () => void; onPublicar: () => void }) {
+  const foco = useFocoDoDialogo(onFechar);
   if (concluido.tipo === "visita") {
     const { visita: vis, estadioNovo, publicada } = concluido;
     const catalogo = estadioPorId(vis.estadio.id);
     return (
-      <div className={p.celebracao} role="dialog" aria-modal="true" aria-label="Visita registrada">
+      <div className={p.celebracao} role="dialog" aria-modal="true" aria-label="Visita registrada" {...foco}>
         <div className={p.celebracaoMiolo}>
           <p className={p.cNumero}>{numeroPresenca(vis.numero)}</p>
           <h2>Você esteve lá.</h2>
@@ -973,11 +1056,11 @@ function Celebracao({ concluido, dados, onFechar, onOutro, onPublicar }: { concl
 
   const { presenca, novidades, publicada } = concluido;
   return (
-    <div className={p.celebracao} role="dialog" aria-modal="true" aria-label="Presença registrada">
+    <div className={p.celebracao} role="dialog" aria-modal="true" aria-label="Presença registrada" {...foco}>
       <div className={p.celebracaoMiolo}>
         <p className={p.cNumero}>{numeroPresenca(presenca.numero)}</p>
         <h2>Você estava lá.</h2>
-        <p className={p.cFrase}>{presenca.frase ? `“${presenca.frase}”` : `Sua ${presenca.numero}ª presença está guardada.`}</p>
+        <p className={p.cFrase}>{presenca.frase ? `“${presenca.frase}”` : `Seu ${dados.presencas.length}º jogo no estádio está guardado.`}</p>
         <div className={`${p.ingressoGrande} ${p.impacto}`}>
           <Ingresso presenca={presenca} />
           <div className={p.carimbo} aria-hidden="true">

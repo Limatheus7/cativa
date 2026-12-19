@@ -858,3 +858,29 @@
 .linksLado { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 2px; }
 .linksLado .textoBotao { padding: 8px 4px; font-size: 14px; }
 .linksLado .textoBotao:first-child { font-weight: 600; color: var(--titulo); opacity: 1; }
+
+/* Aviso de jogo já registrado (não bloqueia) */
+.aviso {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--ouro, #c9a227);
+  background: color-mix(in srgb, var(--ouro, #c9a227) 12%, transparent);
+  font-size: 0.875rem;
+}
+.aviso p { margin: 0; }
+.aviso > div { display: flex; gap: 16px; }
+.aviso a, .aviso button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

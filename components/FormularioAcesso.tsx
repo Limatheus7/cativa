@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { limparSaida } from "@/lib/sessao";
 import { carregarTime } from "@/lib/time";
 import styles from "./FormularioAcesso.module.css";
 
@@ -29,6 +30,7 @@ export default function FormularioAcesso() {
           e.preventDefault();
           // Protótipo: sem autenticação real ainda (Supabase). Quem já
           // escolheu o time neste aparelho entra direto no app.
+          limparSaida();
           router.push(carregarTime() ? "/inicio" : "/meu-time");
         }}
       >

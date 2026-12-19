@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { iniciarPerfil } from "@/lib/dados/loja";
+import { limparSaida } from "@/lib/sessao";
 import base from "./FormularioAcesso.module.css";
 import styles from "./FormularioCadastro.module.css";
 
@@ -87,6 +88,7 @@ export default function FormularioCadastro() {
           if (!tudoCerto) return;
           const campos = new FormData(e.currentTarget);
           iniciarPerfil(String(campos.get("nome") ?? ""), String(campos.get("apelido") ?? ""));
+          limparSaida();
           router.push("/meu-time");
         }}
       >

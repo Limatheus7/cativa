@@ -7,6 +7,7 @@ import ComDados from "@/components/cativa/ComDados";
 import { CabecalhoApp } from "@/components/cativa/Navegacao";
 import { apagarTudo, atualizarConfig } from "@/lib/dados/loja";
 import type { Configuracoes } from "@/lib/dados/tipos";
+import { marcarSaida } from "@/lib/sessao";
 import { definirTema, useTema } from "@/lib/tema";
 import s from "@/components/cativa/ui.module.css";
 
@@ -72,7 +73,7 @@ export default function Configuracoes() {
 
               <section className={s.cartao}>
                 <h2 className={s.rotulo}>Conta</h2>
-                <Link href="/" className={s.linhaLink}>
+                <Link href="/" className={s.linhaLink} onClick={marcarSaida}>
                   Sair
                   <span>Seus registros ficam guardados neste aparelho.</span>
                 </Link>

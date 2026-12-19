@@ -322,6 +322,24 @@ export function marcarNotificacoesLidas() {
   mudar((d) => ({ ...d, notificacoes: d.notificacoes.map((n) => ({ ...n, lida: true })) }));
 }
 
+/**
+ * Baixa uma cópia de tudo o que está guardado neste aparelho, exatamente como está (mesmo que esteja
+ * corrompido). Serve de seguro antes de apagar. Devolve false se não houver nada para copiar.
+ */
+export function baixarCopia() {
+  const bruto = localStorage.getItem(CHAVE);
+  if (!bruto) return false;
+  const url = URL.createObjectURL(new Blob([bruto], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `cativa-copia-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
+}
+
 export function apagarTudo() {
   localStorage.removeItem(CHAVE);
   retrato = { status: "pronto", dados: vazio() };
