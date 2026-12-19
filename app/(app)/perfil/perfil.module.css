@@ -1,0 +1,294 @@
+/* Perfil: cabeçalho na cor do time (mesmo do Início), carteira de números sobreposta,
+   conquistas, álbum de estádios e os ingressos da Coleção. */
+
+.topo {
+  padding-bottom: 72px;
+  text-align: center;
+}
+
+.identidade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 18px;
+}
+
+/* A foto do cabeçalho do Início, maior e centralizada. */
+.foto > button {
+  width: 96px;
+  height: 96px;
+}
+
+.desde {
+  margin: 14px 0 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--time-acento);
+}
+
+.nome {
+  margin: 2px 0 0;
+  color: var(--time-nome);
+  font-family: var(--font-titulo);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.usuario {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  opacity: 0.92;
+}
+
+.timeLinha {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 0.875rem;
+}
+
+.nivel {
+  padding: 2px 8px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--time-acento);
+  color: var(--time-acento);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bio {
+  max-width: 30ch;
+  margin: 10px 0 0;
+  font-family: var(--font-titulo);
+  font-style: italic;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  color: var(--time-nome);
+}
+
+.editar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 20px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--time-sobre-principal) 40%, transparent);
+  background: color-mix(in srgb, var(--time-sobre-principal) 8%, transparent);
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------- Carteira de números ---------- */
+
+.carteira {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+}
+
+.numeros > div + div {
+  border-left: 1px solid var(--borda);
+}
+
+.numeros strong {
+  display: block;
+  font-family: var(--font-titulo);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 2.25rem;
+  line-height: 1.1;
+  color: var(--acento);
+}
+
+.numeros span {
+  font-size: 0.8125rem;
+  color: color-mix(in srgb, var(--texto) 70%, transparent);
+}
+
+.ved {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--borda);
+  font-size: 0.8125rem;
+}
+
+.ved > span:last-child {
+  margin-left: auto;
+  color: color-mix(in srgb, var(--texto) 65%, transparent);
+}
+
+.vedItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vedItem strong {
+  font-family: var(--font-titulo);
+  font-style: italic;
+  font-size: 1.25rem;
+}
+
+/* ---------- Identidade incompleta ---------- */
+
+.completar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ouro) 18%, var(--superficie-forte));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ouro) 45%, transparent);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.completarIcone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ouro);
+  color: var(--tinta);
+}
+
+.completar div {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.completar small {
+  font-size: 0.8125rem;
+  color: color-mix(in srgb, var(--texto) 75%, transparent);
+}
+
+.completar em {
+  font-family: var(--font-titulo);
+  font-weight: 700;
+  color: var(--acento);
+}
+
+/* ---------- Conquistas ---------- */
+
+.medalhas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.medalha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 8px 12px;
+  border-radius: 16px;
+  background: var(--superficie-forte);
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(30, 42, 34, 0.06);
+}
+
+.medalhaIcone {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--texto) 8%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--borda);
+  color: color-mix(in srgb, var(--texto) 45%, transparent);
+}
+
+.medalhaOk .medalhaIcone {
+  background: var(--acento);
+  box-shadow: 0 0 0 2px var(--superficie-forte), 0 0 0 3.5px var(--ouro);
+  color: var(--ouro);
+}
+
+.medalha strong {
+  font-family: var(--font-titulo);
+  font-style: italic;
+  font-size: 0.875rem;
+  line-height: 1.15;
+  color: var(--titulo);
+}
+
+.medalha span {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--texto) 65%, transparent);
+}
+
+.medalhaOk span {
+  color: var(--acento);
+}
+
+/* ---------- Estádios: tira rolável ---------- */
+
+.tira {
+  display: flex;
+  gap: 14px;
+  margin: 0 -18px;
+  padding: 8px 18px 10px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.tira::-webkit-scrollbar {
+  display: none;
+}
+
+.tira > * {
+  flex: none;
+  width: 104px;
+  scroll-snap-align: start;
+}
+
+/* ---------- Últimos jogos ---------- */
+
+.jogos {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vazio {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: color-mix(in srgb, var(--texto) 75%, transparent);
+}
