@@ -1,0 +1,519 @@
+/* Perfil: cabeçalho na cor do time com a identidade ao centro, carteira de números sobreposta,
+   medalhas, stickers de estádio e os mesmos ingressos da Coleção. */
+
+/* ---------- Cabeçalho ---------- */
+
+.topo {
+  position: relative;
+  overflow: hidden;
+  padding: calc(env(safe-area-inset-top) + 16px) 20px 70px;
+  background: var(--time-principal);
+  color: var(--time-texto-cabecalho);
+  isolation: isolate;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--time-sobre-principal) 10%, transparent);
+}
+
+/* Arcos da arquibancada, agora ao redor da foto. */
+.topo::before,
+.topo::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--time-sobre-principal) 9%, transparent);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.topo::before {
+  width: 360px;
+  height: 360px;
+  top: -80px;
+  box-shadow: 0 0 0 44px color-mix(in srgb, var(--time-sobre-principal) 3%, transparent);
+}
+
+.topo::after {
+  width: 200px;
+  height: 200px;
+  top: 0;
+}
+
+.topoLinha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: block;
+  width: 94px;
+  aspect-ratio: 778 / 201;
+  margin-left: -1px;
+  background: currentColor;
+  -webkit-mask: url(/marca/logotipo-cativa-mascara.svg) center / contain no-repeat;
+  mask: url(/marca/logotipo-cativa-mascara.svg) center / contain no-repeat;
+}
+
+.botaoRedondo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--time-sobre-principal) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--time-sobre-principal) 22%, transparent);
+  color: var(--time-acento);
+}
+
+.identidade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 6px;
+  text-align: center;
+}
+
+/* A foto do Início, maior e com anel no detalhe do time. */
+.foto > button {
+  width: 92px;
+  height: 92px;
+  box-shadow:
+    0 0 0 3px var(--time-principal),
+    0 0 0 5px var(--time-acento);
+}
+
+.foto [class*="fotoVazia"] {
+  font-size: 1.875rem;
+}
+
+.sobretitulo {
+  margin: 18px 0 0;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--time-acento);
+}
+
+.nome {
+  margin: 4px 0 0;
+  color: var(--time-nome);
+  font-family: var(--font-titulo);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.875rem;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.usuario {
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  opacity: 0.85;
+}
+
+.timeLinha {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.nivel {
+  padding: 2px 8px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--time-acento);
+  color: var(--time-acento);
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.bio {
+  max-width: 300px;
+  margin: 12px 0 0;
+  font-family: var(--font-titulo);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.35;
+  opacity: 0.92;
+}
+
+.editar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--time-sobre-principal) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--time-sobre-principal) 28%, transparent);
+  color: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------- Página ---------- */
+
+.pagina {
+  position: relative;
+  margin-top: -50px;
+}
+
+.rotulo {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+/* ---------- Carteira de números ---------- */
+
+.carteira {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 16px 16px;
+  border-radius: 16px;
+  background: var(--superficie-forte);
+  box-shadow: 0 1px 2px rgba(30, 42, 34, 0.06), 0 14px 30px -18px rgba(30, 42, 34, 0.45);
+}
+
+.carteiraTopo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.carteiraTopo a {
+  flex: none;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--titulo);
+  text-underline-offset: 3px;
+}
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.numeros a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.numeros a + a {
+  box-shadow: inset 1px 0 0 var(--borda);
+}
+
+.numeros strong {
+  font-family: var(--font-titulo);
+  font-style: italic;
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--time-destaque);
+}
+
+:root[data-tema="escuro"] .numeros strong {
+  color: var(--time-numero-escuro);
+}
+
+.numeros span {
+  font-size: 0.75rem;
+  color: color-mix(in srgb, var(--texto) 62%, transparent);
+}
+
+/* V/E/D em selos pequenos numa linha só. */
+.ved {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--borda);
+  font-family: var(--font-titulo);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.ved > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ved b {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-family: var(--font-texto);
+  font-style: normal;
+  font-size: 0.6875rem;
+}
+
+.ved small {
+  margin-left: auto;
+  font-family: var(--font-texto);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: color-mix(in srgb, var(--texto) 62%, transparent);
+}
+
+/* Tintas dos selos: fixas, não mudam com o time. */
+.vedV b { background: #dde7d6; color: #2f6b45; }
+.vedE b { background: #f1e3bd; color: #8a6414; }
+.vedD b { background: #f3d6cf; color: #a3402c; }
+:root[data-tema="escuro"] .vedV b { background: #21503a; color: #9fd7a8; }
+:root[data-tema="escuro"] .vedE b { background: #4a4122; color: #f0d27e; }
+:root[data-tema="escuro"] .vedD b { background: #4d2a24; color: #f0a493; }
+
+.nota {
+  margin: -4px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--texto) 62%, transparent);
+}
+
+.regua {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--superficie);
+  box-shadow: inset 0 0 0 1px var(--borda);
+}
+
+.reguaTexto {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8125rem;
+}
+
+.reguaTexto span:last-child {
+  text-align: right;
+  color: color-mix(in srgb, var(--texto) 70%, transparent);
+}
+
+.reguaBarra {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--borda);
+  overflow: hidden;
+}
+
+.reguaBarra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ouro-profundo), var(--ouro));
+}
+
+.reguaNiveis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--texto) 40%, transparent);
+}
+
+.reguaNiveis .nivelPassado {
+  color: color-mix(in srgb, var(--texto) 65%, transparent);
+}
+
+.reguaNiveis .nivelAtual {
+  color: var(--acento);
+}
+
+/* ---------- Aviso de identidade ---------- */
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ouro) 16%, var(--superficie));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ouro) 55%, transparent);
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.avisoIcone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ouro);
+  color: var(--verde-escuro);
+}
+
+.avisoTexto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.avisoTexto strong {
+  font-size: 0.875rem;
+}
+
+.avisoTexto span {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--texto) 70%, transparent);
+}
+
+.avisoPasso {
+  flex: none;
+  font-family: var(--font-titulo);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--acento);
+}
+
+/* ---------- Seções ---------- */
+
+.bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.secaoTopo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.secaoTopo h2 {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--titulo);
+}
+
+.secaoTopo a {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--acento);
+  text-decoration: none;
+}
+
+/* ---------- Medalhas ---------- */
+
+.medalhas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.medalha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 8px 14px;
+  border-radius: 14px;
+  background: var(--superficie);
+  box-shadow: inset 0 0 0 1px var(--borda);
+  color: var(--texto);
+  text-align: center;
+  text-decoration: none;
+}
+
+.medalhaDisco {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--verde);
+  color: var(--ouro);
+  box-shadow: 0 0 0 3px var(--superficie), 0 0 0 4.5px var(--ouro);
+}
+
+.medalha strong {
+  font-family: var(--font-titulo);
+  font-style: italic;
+  font-size: 0.875rem;
+  line-height: 1.15;
+  color: var(--titulo);
+  text-wrap: balance;
+}
+
+.medalha small {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+.medalhaTrancada .medalhaDisco {
+  background: transparent;
+  color: color-mix(in srgb, var(--texto) 35%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--borda);
+}
+
+.medalhaTrancada strong {
+  color: color-mix(in srgb, var(--texto) 60%, transparent);
+}
+
+.medalhaTrancada small {
+  color: color-mix(in srgb, var(--texto) 50%, transparent);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Estádios ---------- */
+
+.estadios {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 96px;
+  gap: 14px;
+  margin: 0 -18px;
+  padding: 4px 18px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.estadios::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Ingressos ---------- */
+
+.ingressos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
